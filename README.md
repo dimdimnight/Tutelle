@@ -1,5 +1,33 @@
 # Ma tutelle
 
+A free, offline Windows app that helps families in France run a legal guardianship (*tutelle*). The app is in French. [Version française plus bas](#en-français).
+
+![Home screen with an invented case](docs/home.jpg)
+
+When a French court appoints a relative as guardian of a vulnerable adult, that person has to file inventories, hand in yearly accounts and ask the judge before many decisions. Ma tutelle does the bookkeeping and the paperwork with them.
+
+- **Reads the papers.** A court ruling, bank statement or invoice, as a PDF or a photo, pre-fills the right form. Nothing is saved until the user has checked it.
+- **Tracks legal deadlines**, calculated from the date of the ruling.
+- **Answers "can I do this?"** Alone, with the judge's permission, or forbidden, with the article of law.
+- **Writes the documents.** Yearly accounts, inventory, budget and letters, as Word files to review and sign.
+- **Teaches as it goes**, with 11 narrated demos on an invented case.
+
+| Can I do this? | Documents |
+|---|---|
+| ![](docs/judge.jpg) | ![](docs/documents.jpg) |
+
+**Privacy.** Case files stay on the computer. Text recognition runs locally and the app page has no network access. The only connection is the check for updates, which are signed.
+
+**Not legal advice.** The rules shown are reference points in French law. The court ruling and the judge's orders always come first.
+
+**Install:** get `Ma-tutelle-installation.exe` from the [latest release](../../releases/latest).
+
+**License:** [AGPL-3.0](LICENSE). Bundled third-party parts keep their own licenses: PDF.js and Tesseract (Apache 2.0, see `bureau/ia/LICENCES.txt`), the Atkinson Hyperlegible Next font, and the demo voice (credited at the end of this page).
+
+Built with Claude. Bug reports and corrections to the legal rules are welcome in [Issues](../../issues).
+
+## En français
+
 Logiciel de gestion d'une tutelle. Les dossiers restent sur l'ordinateur : ce dépôt ne contient que le programme.
 
 **Installer** : prendre `Ma-tutelle-installation.exe` dans la [dernière version](../../releases/latest).
