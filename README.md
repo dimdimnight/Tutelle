@@ -21,3 +21,5 @@ Le secret `CLE_MAJ` (Settings, Secrets and variables, Actions) contient la clé 
 ## Lecture des papiers
 
 `src/lire.js` lit un PDF ou une photo et prépare le bon formulaire. Tout se passe sur l'ordinateur, avec PDF.js et Tesseract, rangés dans `bureau/ia/` (licence Apache 2.0). Rien n'est enregistré sans validation. Ces fichiers sont dans l'installateur, pas dans les mises à jour.
+
+`src/tuto.js` contient les démos guidées (textes, éléments montrés, gestes). Leur voix est enregistrée dans `src/voix/` par `voix.py`, à relancer quand un texte change. Voix de synthèse « siwis » de Piper, entraînée sur le corpus SIWIS French Speech Synthesis Database (université d'Édimbourg, https://datashare.is.ed.ac.uk/handle/10283/2353), licence CC-BY 4.0.

@@ -10,14 +10,14 @@ function rendre(){
   document.body.dataset.chemise=d.couleur||'';
   let v=location.hash.slice(1);if(!VUES[v])v='accueil';const change=v!==ui.vue||!$('main');ui.vue=v;
   const ret=echeances().filter(e=>!e.fait&&e.date<auj()).length,foc=document.activeElement?.id,sel=document.activeElement?.selectionStart,navx=$('nav')?.scrollLeft;
-  r.innerHTML=rendu(h`<div class="app"><aside><button type="button" class="etiq" data-act="dossiers"><b>${nomP(d)}</b><span>${majeur(d)?'Tutelle':'Tutelle de mineur'}</span><i>${dossiers().length>1?'Changer de dossier':'Mes dossiers'}</i></button><nav aria-label="Rubriques">${ONGLETS.map(([k,n])=>h`<a href="#${k}" ${{H:k===v?'aria-current="page"':''}}>${n}${k==='echeances'&&ret?h`<em aria-label="${ret} en retard">${ret}</em>`:''}</a>`)}</nav><div class="etat" id="etat" role="status"></div></aside><main tabindex="-1">${VUES[v]()}</main></div>`);
+  r.innerHTML=rendu(h`<div class="app"><aside><button type="button" class="etiq" data-act="dossiers"><b>${nomP(d)}</b><span>${majeur(d)?'Tutelle':'Tutelle de mineur'}</span><i>${dossiers().length>1?'Changer de dossier':'Mes dossiers'}</i></button><nav aria-label="Rubriques">${ONGLETS.map(([k,n])=>h`<a href="#${k}" ${{H:k===v?'aria-current="page"':''}}>${n}${k==='echeances'&&ret?h`<em aria-label="${ret} en retard">${ret}</em>`:''}</a>`)}</nav><button type="button" class="b aide" id="aide" data-act="aide">Aide et démos</button><div class="etat" id="etat" role="status"></div></aside><main tabindex="-1">${tutoDe(v)?h`<button type="button" class="lien voirdemo" data-act="demo" data-id="${tutoDe(v)}">Voir la démo : ${TUTOS[tutoDe(v)].n.toLowerCase()}</button>`:''}${VUES[v]()}</main></div>`);
   etat();
   const n=$('nav');if(n&&navx!=null)n.scrollLeft=navx;
   if(change){scrollTo(0,0);const a=$('nav [aria-current]');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
   else if(foc&&$('#'+CSS.escape(foc))){const f=$('#'+CSS.escape(foc));f.focus({preventScroll:true});try{f.setSelectionRange(sel,sel)}catch{}}
 }
 const accueilVide=()=>h`<div class="vide"><h1>Gérer une tutelle, sans rien oublier</h1><p>Un dossier par personne protégée. Vous notez l'argent, les biens et les visites ; le logiciel calcule les dates légales et rédige les documents pour le juge.</p>
-<div class="chemise"><ul><li>Comptes, relevés à importer, justificatifs</li><li>Budget prévu et réel</li><li>Inventaire et dettes</li><li>Échéances légales et agenda</li><li>Requêtes au juge, actes permis ou non</li><li>Compte de gestion en Word</li></ul><div class="btns">${B('dossierPlus','Créer un dossier','','p')}${self.bureau?B('papier','Remplir avec le jugement'):''}${B('exemple',"Explorer un dossier d'exemple")}${B('restaurer','Restaurer une sauvegarde')}</div><input type="file" id="fic-restaurer" accept=".json,application/json" hidden></div></div>`;
+<div class="chemise"><ul><li>Comptes, relevés à importer, justificatifs</li><li>Budget prévu et réel</li><li>Inventaire et dettes</li><li>Échéances légales et agenda</li><li>Requêtes au juge, actes permis ou non</li><li>Compte de gestion en Word</li></ul><h2>Par où commencer ?</h2><div class="btns">${B('demo','Voir la démo (1 minute)','visite','p')}${self.bureau?B('papier','Créer un dossier avec le jugement'):''}${B('dossierPlus',self.bureau?'Créer un dossier à la main':'Créer un dossier')}</div><p style="margin:16px 0 0">${L('exemple',"Essayer avec un dossier d'exemple")} &nbsp; ${L('restaurer','Restaurer une sauvegarde')}</p><input type="file" id="fic-restaurer" accept=".json,application/json" hidden></div></div>`;
 
 /* --- Dialogues --- */
 function dialogue(contenu,large){const g=document.createElement('dialog');if(large)g.className='large';g.innerHTML=rendu(contenu);document.body.append(g);g.addEventListener('close',()=>{if(g.contains($('#toast')))document.body.append($('#toast'));g.remove()});g.showModal();return g}
@@ -68,6 +68,7 @@ const chercher=(cle,id)=>D()[cle].find(x=>x.id===id);
 const A={
 reessayer(){erreur='';toutVider();etat()},
 vers(id){location.hash=id},
+pasCacher(){majD(d=>{d.sansGuide=1});toast('Liste masquée','Annuler',()=>majD(d=>{delete d.sansGuide}))},
 dossiers(){const g=dialogue(h`<div class="in"><h2>Mes dossiers</h2><ul class="liste">${dossiers().map(d=>h`<li><div><button type="button" class="lien" data-d="${d.id}"><b>${nomP(d)}</b></button><br><small>${d.finMission?'mission terminée':d.mesure.tribunal||''}${d.id===cour?' (ouvert)':''}</small></div></li>`)}</ul><div class="pied"><button class="b" data-n>Créer un dossier</button><button class="b p" data-x>Fermer</button></div></div>`);
   g.onclick=e=>{const d=e.target.closest('[data-d]');if(d){cour=d.dataset.d;memo.set('cour',cour);Object.assign(ui,{q:'',cpt:'',cat:'',mois:'',pj:'',jq:''});g.close();rendre()}if(e.target.closest('[data-x]'))g.close();if(e.target.closest('[data-n]')){g.close();A.dossierPlus()}}},
 dossierPlus(){fiche(null)},

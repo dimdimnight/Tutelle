@@ -32,6 +32,7 @@ function cents(s){
 }
 
 /* --- Stockage : en ligne (compte Claude, privé) ou sur l'appareil (IndexedDB) --- */
+const demoEnCours=()=>typeof demo!=='undefined'&&!!demo; // une démo utilise ses propres données (tuto.js)
 const mem=new Map();let S=null,pend={},occupe={},erreur='',dernier=null,dls=null;
 const dansClaude=!!self.claude?.use;
 async function stockLocal(maj){
@@ -58,7 +59,7 @@ async function stockClaude(maj,lent){
     fput:assets?async b=>(await assets.upload(b,b.type?{}:{type:'application/pdf'})).id:null,fget:async i=>{const r=await fetch('/_blob/'+i);if(!r.ok)throw Error('Fichier introuvable');return r.blob()},fdel:i=>assets?.delete(i)};
 }
 function recevoir(docs,sur){
-  dernier=docs;let ch=false;
+  dernier=docs;let ch=false;if(demoEnCours()){demo.recu=true;return}
   for(const[i,d]of docs)if(!(i in pend)&&!occupe[i]&&JSON.stringify(mem.get(i))!==JSON.stringify(d)){mem.set(i,d);ch=true}
   if(sur)for(const i of[...mem.keys()])if(!docs.has(i)&&!(i in pend)&&!occupe[i]){mem.delete(i);ch=true}
   if(ch&&S)rendre();

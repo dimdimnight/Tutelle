@@ -3,3 +3,4 @@ dist/
 /ma-tutelle.html
 /bureau/ma-tutelle.html
 *.pem
+__pycache__/

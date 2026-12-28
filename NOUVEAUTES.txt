@@ -1,3 +1,4 @@
-Le nom du tuteur est bien mieux reconnu dans les jugements, y compris les associations et les tuteurs à deux
-S'il n'est pas trouvé, le logiciel vous le dit au lieu de laisser la case vide sans prévenir
-Le nom du tuteur s'affiche sur la page d'accueil du dossier
+Onze démos avec une voix et un curseur qui montrent les gestes à l'écran, sur un dossier inventé : bouton « Aide et démos »
+Chaque rubrique a sa démo, en haut à droite de la page
+Un nouveau dossier affiche les premiers pas dans l'ordre, avec la prochaine chose à faire
+Au premier lancement, le logiciel dit par où commencer

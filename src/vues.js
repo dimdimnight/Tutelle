@@ -21,8 +21,13 @@ function alertes(){
   for(const c of d.comptes.filter(c=>!c.clos)){const x=dernierReleve(c);if(x&&x.ecart)r.push([`Écart de ${eur(Math.abs(x.ecart))} sur ${c.nom}`,`Au ${fdate(x.date)}, le relevé indique ${eur(x.solde)} et le logiciel ${eur(x.solde+x.ecart)}.`,'compteVoir','Vérifier',c.id])}
   if(!d.budget.length)r.push(['Préparer le budget prévisionnel','Il accompagne l\'inventaire transmis au juge.','budgetPlus','Ajouter un poste']);
   if(S?.type==='local'){const s=memo.get('sauv');if((!s||joursAvant(s)<-30)&&!d.exemple)r.push(['Faire une sauvegarde',s?`La dernière date du ${fdate(s)}.`:'Les données sont uniquement sur cet appareil.','vers','Sauvegarder','donnees'])}
-  return r;
+  return premiersPas()?r.filter(a=>!['compte','budgetPlus','fiche'].includes(a[2])&&a[4]!=='donnees'):r;
 }
+/* Les premières étapes d'un nouveau dossier, dans l'ordre, avec une seule action conseillée à la fois */
+function premiersPas(){const d=D();if(!d||d.exemple||d.sansGuide||d.finMission)return null;const m=d.mesure,o=[...mem.keys()].some(k=>k.startsWith(`o-${d.id}-`));
+  const l=[['Remplir la fiche','La personne, le jugement et vous.',!!(m.jugement&&m.tribunal&&d.tuteur.nom),peutLire()?['papier','Donner le jugement']:['fiche','Remplir la fiche'],'jugement'],['Ajouter ses comptes','Compte courant, livrets, avec leur solde de départ.',!!d.comptes.length,['compte','Ajouter un compte']],['Entrer les opérations','Avec le relevé de la banque, c\'est le plus rapide.',o,['csv','Importer un relevé'],peutLire()?'releve':'depense'],['Noter ses biens et ses dettes','Pour l\'inventaire à remettre au juge.',!!(d.biens.length||d.dettes.length),['bien','Ajouter un bien'],'patrimoine'],['Prévoir le budget','Les ressources et les charges habituelles.',!!d.budget.length,['budgetPlus','Ajouter un poste'],'budget'],['Faire une sauvegarde','Pour ne rien perdre en cas de panne.',!!memo.get('sauv')||S?.type!=='local',['sauver','Sauvegarder'],'sauver']];
+  return l.every(x=>x[2])?null:l}
+const blocPas=l=>{const i=l.findIndex(x=>!x[2]);return h`<section class="pas"><div class="tete" style="margin-bottom:6px"><h2 style="margin:0">Premiers pas</h2><span class="sous">${l.filter(x=>x[2]).length} sur ${l.length}</span></div><ol>${l.map((x,n)=>h`<li class="${x[2]?'ok':n===i?'ici':''}"><i aria-hidden="true">${x[2]?'✓':n+1}</i><div><h3>${x[0]}${x[2]?h`<span class="tag o" style="margin-left:8px">fait</span>`:''}</h3>${x[2]?'':h`<p style="margin:0">${x[1]}</p><div class="btns">${n===i?B(x[3][0],x[3][1],'','p'):L(x[3][0],x[3][1])}${x[4]&&tutoOk(x[4])?L('demo','Voir la démo',x[4]):''}</div>`}</div></li>`)}</ol>${L('pasCacher','Masquer cette liste')}</section>`};
 const dernierReleve=c=>{const r=[...(c.releves||[])].sort((a,b)=>b.date.localeCompare(a.date))[0];return r?{...r,ecart:solde(c,r.date)-r.solde}:null};
 
 const VUES={
@@ -32,7 +37,7 @@ accueil(){
   return h`${d.exemple?h`<p class="note">Dossier d'exemple : tout est inventé. Supprimez-le depuis l'onglet Personne quand vous n'en avez plus besoin.</p>`:''}
   ${tete(titre,`Tutelle ${deP(d)}${d.finMission?`, terminée le ${fdate(d.finMission)}`:f?`, jusqu'au ${fdate(f)}`:''}${d.tuteur.nom?`. ${genre(d.tuteur,'Tuteur','Tutrice','Tuteur')} : ${d.tuteur.nom}`:''}`,B('op','Ajouter une opération','','p'),self.bureau?B('papier','Remplir avec un papier'):'',B('jour','Noter une visite'))}
   <div class="deux"><div>
-    <section><h2>À faire</h2>${al.length||e.length?h`<ul class="liste">${ret.map(ligneEch)}${al.map(a=>h`<li><div><h3>${a[0]}</h3><p style="margin:0">${a[1]}</p>${L(a[2],a[3],a[4]||'')}</div></li>`)}${e.filter(x=>x.date>=auj()).slice(0,4).map(ligneEch)}</ul>`:h`<p>Tout est à jour.</p>`}${e.length>4?h`<p style="margin-top:10px"><a href="#echeances" class="lien" style="color:var(--pen)">Voir les ${e.length} échéances</a></p>`:''}</section>
+    ${premiersPas()?blocPas(premiersPas()):''}<section><h2>À faire</h2>${al.length||e.length?h`<ul class="liste">${ret.map(ligneEch)}${al.map(a=>h`<li><div><h3>${a[0]}</h3><p style="margin:0">${a[1]}</p>${L(a[2],a[3],a[4]||'')}</div></li>`)}${e.filter(x=>x.date>=auj()).slice(0,4).map(ligneEch)}</ul>`:h`<p>Tout est à jour.</p>`}${e.length>4?h`<p style="margin-top:10px"><a href="#echeances" class="lien" style="color:var(--pen)">Voir les ${e.length} échéances</a></p>`:''}</section>
   </div><div>
     <section><h2>Argent disponible</h2><p class="gros">${eur(totalComptes())}</p><p class="sous">sur ${pl(d.comptes.filter(c=>!c.clos).length,'compte')}, au ${fdate(auj())}</p>
     ${d.comptes.length?h`<table class="lignes" style="margin-top:12px">${d.comptes.filter(c=>!c.clos).map(c=>h`<tr><td>${c.nom}<br><small>${c.banque}</small></td><td class="n">${eur(solde(c,auj()))}</td></tr>`)}</table>`:''}</section>
