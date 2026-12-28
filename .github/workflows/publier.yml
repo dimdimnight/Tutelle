@@ -1,0 +1,35 @@
+# Quand VERSION change sur main : signe la mise à jour que l'appli ira lire.
+# La clé de signature est dans le secret CLE_MAJ, jamais dans le dépôt.
+name: Publier une mise à jour
+on:
+  push: { branches: [main], paths: [VERSION] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: publier
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - id: deja
+        name: Déjà en ligne ?
+        run: |
+          v=$(node -p "try{require('./bureau/maj').lire(require('fs').readFileSync('publication/maj.majtutelle')).version}catch{''}")
+          echo "oui=$([ "$v" = "$(cat VERSION)" ] && echo 1)" >> "$GITHUB_OUTPUT"
+      - name: Signer
+        if: steps.deja.outputs.oui != '1'
+        env: { CLE_MAJ: "${{ secrets.CLE_MAJ }}" }
+        run: |
+          [ -n "$CLE_MAJ" ] || { echo "::error::Le secret CLE_MAJ manque dans les réglages du dépôt."; exit 1; }
+          umask 077; printf '%s\n' "$CLE_MAJ" > "$RUNNER_TEMP/cle.pem"
+          mapfile -t N < <(grep -v '^\s*$' NOUVEAUTES.txt)
+          node publier.js "$(cat VERSION)" "$RUNNER_TEMP/cle.pem" "${N[@]}"
+          rm "$RUNNER_TEMP/cle.pem"
+      - name: Mettre en ligne
+        if: steps.deja.outputs.oui != '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publication && git commit -m "Mise à jour $(cat VERSION) signée" && git push

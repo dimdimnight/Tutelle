@@ -1,0 +1,2 @@
+Le logiciel se met à jour tout seul
+Vos dossiers sont copiés avant chaque mise à jour, et l'ancienne version revient si la nouvelle ne démarre pas

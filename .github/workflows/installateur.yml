@@ -1,0 +1,50 @@
+# Construit l'installateur sur un vrai Windows, l'installe, l'ouvre, prend une capture, puis le met dans les versions.
+# À lancer seulement quand l'exe lui-même change (main.js, preload.js, maj.js ou Electron).
+name: Construire l'installateur
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: [bureau/package.json] }
+permissions: { contents: write }
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: PYTHONUTF8=1 python construire.py
+      - run: npm ci
+        working-directory: bureau
+      - run: npx electron-builder --win nsis --x64 --publish never
+        working-directory: bureau
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      - name: Installer, ouvrir et vérifier
+        shell: pwsh
+        run: |
+          Start-Process -Wait bureau/dist/Ma-tutelle-installation.exe -ArgumentList '/S'
+          $exe = "$env:LOCALAPPDATA\Programs\ma-tutelle\Ma tutelle.exe"
+          if (!(Test-Path $exe)) { throw "Le logiciel n'est pas installé" }
+          Start-Process $exe; Start-Sleep 15
+          $p = Get-Process 'Ma tutelle' | Where-Object { $_.MainWindowHandle -ne 0 }
+          if (!$p) { throw "Aucune fenêtre ouverte" }
+          "Fenêtre : $($p.MainWindowTitle)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $b = New-Object System.Drawing.Bitmap $s.Width, $s.Height
+          [System.Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size)
+          $b.Save("$pwd\capture.png")
+          $e = Get-ChildItem $env:APPDATA -Recurse -Depth 3 -Filter etat.json -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'maj' } | Select-Object -First 1
+          if (!$e -or !((Get-Content $e.FullName -Raw) -match '"vue"')) { throw "Le logiciel n'a pas pu lire les mises à jour" }
+          "Mises à jour lues : $(Get-Content $e.FullName -Raw)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capture, path: capture.png }
+      - name: Mettre l'installateur en ligne
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          v=v$(node -p "require('./bureau/package.json').version")
+          gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --title "Ma tutelle $v" --notes "Installateur Windows 64 bits."
+          gh release upload "$v" bureau/dist/Ma-tutelle-installation.exe --clobber

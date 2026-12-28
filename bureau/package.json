@@ -1,0 +1,53 @@
+{
+  "name": "ma-tutelle",
+  "productName": "Ma tutelle",
+  "version": "1.1.0",
+  "description": "Gestion d'une tutelle",
+  "author": "Ma tutelle",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "exe": "python3 ../construire.py && electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "fr.matutelle.app",
+    "electronLanguages": [
+      "fr",
+      "en-US"
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "maj.js",
+      "cle-publique.json",
+      "ma-tutelle.html"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "shortcutName": "Ma tutelle",
+      "language": "1036",
+      "installerLanguages": [
+        "fr_FR"
+      ],
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Ma-tutelle-installation.${ext}"
+    },
+    "fileAssociations": [
+      {
+        "ext": "majtutelle",
+        "name": "Mise à jour Ma tutelle",
+        "role": "Viewer"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
