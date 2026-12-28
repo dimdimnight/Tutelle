@@ -93,6 +93,40 @@ function personne(s){
   return{civ,prenom:joli(pre.join(' ')).split(' ').slice(0,1).join(' '),nom:joli(nom),nn:joli(nn)};
 }
 const NB={six:6,douze:12,dix:10,quinze:15,vingt:20,'dix-huit':18,'vingt-quatre':24,trente:30,'trente-six':36,'quarante-huit':48,soixante:60,'cent vingt':120,'deux cent quarante':240,un:1,deux:2,trois:3,quatre:4,cinq:5};
+/* Qui est nommé tuteur (ou subrogé tuteur) ? Essaie les tournures de la plus précise à la plus vague */
+const UNE=`${CIV}${NOMS}(?:,?\\s*\\(?(?:épouse|veuve|ép\\.|EPOUSE|ÉPOUSE|VEUVE|née?|NÉE?)${NOMS}\\)?)?`;
+function nommer(t,subroge,saufQui){
+  const ORG="(?:l['’]\\s?|la\\s+|le\\s+)?((?:UDAF|ATI|ATMP|APAJH|(?i:union d[ée]partementale|association|service|centre|fondation|organisme))\\b[^,;()]{0,90}?)(?=\\s*[,;(]|\\s+(?i:en\\s+(?:sa\\s+)?qualit|comme|pour|aux\\s+fonctions|dont|sis|située?)\\b)",VERBE='(?i:d[ée]sign|nomm|confi|maint|renouvel|instit)\\p{L}*\\s+';
+  const role=subroge?"(?i:(?:co-?)?subrog[ée]{1,2}e?s?[\\s-]+tut(?:eur|rice)s?)":"(?i:(?:co-?)?tut(?:eur|rice)s?)\\b",EN="(?i:en\\s+(?:sa\\s+)?qualit[ée]\\s+de|comme|(?:aux|dans\\s+(?:ses|les)|les|des)\\s+fonctions\\s+de)\\s+(?i:son\\s+|sa\\s+)?";
+  const vide=n=>`((?:(?!${VERBE}|(?i:${subroge?'(?<!subrog[ée]e?[\\s-])\\btut(?:eur|rice)':'subrog'})).){0,${n}}?)`,sansCiv=n=>`((?:(?!${VERBE}|${CIV}\\s|(?i:${subroge?'(?<!subrog[ée]e?[\\s-])\\btut(?:eur|rice)':'subrog'})).){0,${n}}?)`;
+  const QUI=`(${UNE})`,LIBRE='(\\p{Lu}[\\p{Ll}-]+(?:\\s+\\p{Lu}[\\p{L}\'-]*){1,4})',deux=`(?:\\s*,?\\s+(?i:et|ainsi que)\\s+${QUI})?`;
+  const L=[
+    [`${VERBE}(?:à\\s+)?${QUI}${deux}${sansCiv(320)}${EN}${role}`,1,2,3],
+    [`${QUI}${deux}${sansCiv(220)}${EN}${role}`,1,2,3],
+    [`${VERBE}(?:à\\s+)?${QUI}()${sansCiv(200)},\\s*${role}`,1,2,3],
+    [`${VERBE}(?:à\\s+)?${QUI}${deux}(),?\\s+${role}`,1,2,3],
+    [`${QUI}()(),?\\s+${role}`,1,2,3],
+    [`${VERBE}(?i:comme|en\\s+(?:sa\\s+)?qualit[ée]\\s+de|aux\\s+fonctions\\s+de)\\s+${role}(?:(?!${CIV}\\s|;|${VERBE}|(?i:subrog)).){0,140}?${QUI}${deux}([^;.]{0,200})`,1,2,3],
+    [`${VERBE}(?i:${subroge?'un\\s+|une\\s+|le\\s+|la\\s+':'un\\s+|une\\s+'})?${role}\\s*:?\\s+${QUI}()([^;.]{0,200})`,1,2,3],
+    [`${QUI}()((?:\\s+\\p{L}+){0,3}?\\s+)(?i:est|sera|soit)\\s+(?:(?i:d[ée]sign|nomm|maint|institu)\\p{L}*)\\s+(?i:comme\\s+|en\\s+qualit[ée]\\s+de\\s+)?${role}`,1,2,3],
+    [`${VERBE}${LIBRE}()${sansCiv(200)}${EN}${role}`,1,2,3],
+    [`${VERBE}${ORG}()((?:(?!${VERBE}|${CIV}\\s|(?i:${subroge?'zzz':'subrog'})).){0,220}?)${EN}${role}`,1,2,3],
+    [`(?<!\\p{L})${subroge?'':'(?<!(?i:subrog[ée]e?)[\\s-])'}${role}(?:\\s+(?i:d[ée]sign[ée]e?|nomm[ée]e?))?\\s*:\\s*${QUI}()([^;.]{0,160})`,1,2,3],
+    ...(subroge?[]:[
+      [`${QUI}()${sansCiv(120)}(?i:(?:exerce|assure)(?:ra)?)\\s+(?i:la\\s+(?:mesure|tutelle))`,1,2,3],
+      [`(?i:confi)\\p{L}*\\s+${vide(90)}(?:à|A|À)\\s+${QUI}([^;.]{0,200})`,2,0,3],
+      [`(?i:exerc[ée]e|assur[ée]e|repr[ée]sent[ée]e?)\\s+(?i:par)\\s+${QUI}([^;.]{0,200})`,1,0,2],
+      [`${VERBE}${QUI}${sansCiv(200)}(?i:mandataire\\s+judiciaire|(?:pour|afin\\s+d['e])\\s*(?i:exercer|assurer|repr[ée]senter))([^;.]{0,120})`,1,0,2],
+      [`${VERBE}${ORG}()(.{0,160}?)(?i:pour\\s+(?:exercer|assurer|repr[ée]senter))`,1,2,3]])];
+  for(const[r,a,b,c]of L)for(const m of t.matchAll(new RegExp(r,'gsu'))){
+    const org=!new RegExp('^'+CIV,'u').test(m[a])&&/^(udaf|ati|atmp|apajh|union|association|service|centre|fondation|organisme)/i.test(m[a]);let nom,civ='';
+    if(org)nom=m[a].replace(/\s+/g,' ').trim();
+    else{const x=personne(m[a]);nom=`${x.prenom} ${x.nom}`.trim();civ=x.civ;if(b&&m[b]){const y=personne(m[b]);nom+=` et ${y.prenom} ${y.nom}`;civ=''}}
+    if(nom.length<4||saufQui.trim()&&sansAcc(nom)===saufQui)continue;
+    const reste=m[c]||'',ad=/(?:demeurant|domicili[ée]e?|r[ée]sidant|si[èe]ge(?: social)?(?: est)?(?: situ[ée])?)\s*:?\s+(?:à\s+|au\s+)?(.+)/isu.exec(reste),z=(ad?ad[1]:org?reste:'').replace(/[,;]\s*(?:sa|son|en|pour|mandataire)\s[\s\S]*$/i,'').replace(/^(.*?\b\d{5}\s+[^,;.(]+).*$/s,'$1').replace(/[\s,;]+$/,'');
+    return{nom,civ,reste,adresse:/\d/.test(z)?joli(z).slice(0,160):''};
+  }
+}
 function lireJugement(p){
   const t=p.t.replace(/\n/g,' ').replace(/\s+/g,' '),n=sansAcc(t),v={},G=(a,f='u')=>new RegExp(a,f);
   const PERS=`(${CIV}${NOMS}(?:,?\\s*\\(?(?:épouse|veuve|ép\\.|EPOUSE|ÉPOUSE|VEUVE)${NOMS}\\)?)?)`;
@@ -108,12 +142,11 @@ function lireJugement(p){
   const du2=/(\d{1,3}|[\p{L}-]+(?:\s[\p{L}-]+)?)\s*(?:\(\d+\)\s*)?(mois|ans)\s[^.;]{0,50}(?:dur[ée]e|mesure|tutelle)/iu.exec(t)||/(?:sous tutelle|mesure)[^.;]{0,60}?\s(?:pour|à)\s+(\d{1,3}|[\p{L}-]+)\s*(mois|ans)\b/iu.exec(t);
   if(!du&&du2){const q=sansAcc(du2[1]).split(' '),k=+du2[1]||NB[q.join(' ')]||NB[q.at(-1)]||0,mo=/mois/i.test(du2[2])?k:k*12;if(mo&&mo%12===0)v.m_duree=mo/12}
   if(du){const k=+du[2]||NB[sansAcc(du[1]).trim().replace(/\s+/g,' ')]||0,mo=/mois/i.test(du[3])?k:k*12;if(mo&&mo%12===0)v.m_duree=mo/12}
-  const tu=G(`(?:[dD][ée]sign|[nN]omm|D[ÉE]SIGN|NOMM|[cC]onfi|CONFI|[mM]aint|MAINT)[\\p{L}]*\\s+(?:en qualité de tut(?:eur|rice)\\s+)?(?:à\\s+)?(${CIV}${NOMS}(?:,?\\s*\\(?(?:épouse|veuve|ép\\.|EPOUSE|ÉPOUSE|VEUVE)${NOMS}\\)?)?)([^;]{0,260}?)(?:en qualité de|comme|aux fonctions de)\\s+(?:son\\s+|sa\\s+)?tut(?:eur|rice)`,'u').exec(t);
-  const lienDe=s=>{const l=/\b(?:sa|son)\s+(fille|fils|soeur|sœur|fr[èe]re|m[èe]re|p[èe]re|ni[èe]ce|neveu|[ée]pouse|[ée]poux|conjointe?|compagnon|compagne|petite?-fil(?:le|s)|cousine?|belle-fille|gendre)/iu.exec(s||'');return l?l[1][0].toUpperCase()+l[1].slice(1).toLowerCase():''};
-  const tv=!tu&&G(`en qualité de tut(?:eur|rice)(?: aux biens(?: et à la personne)?)?\\s*:?\\s+(${CIV}${NOMS}(?:,?\\s*(?:épouse|veuve|ÉPOUSE|VEUVE)${NOMS})?)([^;.]{0,160})`,'u').exec(t);
-  if(tv){const x=personne(tv[1]);Object.assign(v,{t_nom:`${x.prenom} ${x.nom}`.trim(),t_civ:x.civ,t_lien:lienDe(tv[2])})}
-  if(tu&&!/subrog/i.test(tu[0])){const x=personne(tu[1]),a=/(?:demeurant|domicili[ée]e?)\s+(?:à\s+|au\s+)?(.+?)(?:,?\s*$|,\s*(?:sa|son)\s)/iu.exec(tu[2]);Object.assign(v,{t_nom:`${x.prenom} ${x.nom}`.trim(),t_civ:x.civ,t_lien:lienDe(tu[2]),t_adresse:a?joli(a[1]):''})}
-  const su=G(`(${CIV}${NOMS})([^.;]{0,200}?)(?:en qualité de|comme|aux fonctions de)\\s+(?:son\\s+|sa\\s+)?(?:subrog[ée]e?[\\s-]+tut(?:eur|rice))`,'gu');for(const m of t.matchAll(su)){const pos=[...m[0].matchAll(G(`${CIV}${NOMS}`,'gu'))].at(-1);const x=personne(pos[0]);v.m_subroge=`${x.prenom} ${x.nom}`.trim()}
+  const lienDe=s=>{const l=/\b(?:sa|son)\s+(fille|fils|soeur|sœur|fr[èe]re|m[èe]re|p[èe]re|ni[èe]ce|neveu|[ée]pouse|[ée]poux|conjointe?|compagnon|compagne|petite?-fil(?:le|s)|cousine?|belle-fille|gendre)/iu.exec(s||'')||/\((fille|fils|s[oœ]e?ur|fr[èe]re|m[èe]re|p[èe]re|ni[èe]ce|neveu|[ée]pouse|[ée]poux|petite?-fil(?:le|s))\)/iu.exec(s||'');return l?l[1][0].toUpperCase()+l[1].slice(1).toLowerCase():''};
+  const moi=sansAcc(`${v.prenom||''} ${v.nom||''}`),motifs=/par ces motifs/i.exec(t),fond=motifs?t.slice(motifs.index):t;
+  const tu=nommer(fond,false,moi)||nommer(t,false,moi),su=nommer(fond,true,moi)||nommer(t,true,moi);
+  if(tu)Object.assign(v,{t_nom:tu.nom,t_civ:tu.civ,t_lien:lienDe(tu.reste),t_adresse:tu.adresse});
+  if(su)v.m_subroge=su.nom;
   const b=/(?:tutelle|mesure|represent[a-z]*)[^.;]{0,120}?((?:aux|ses|des|de ses|les) biens et (?:a|de|sur|la|sa)?\s*(?:la |sa )?personne|(?:a|de|sur)?\s*(?:la|sa) personne et (?:sur )?(?:aux|a|de|des|ses|les)?\s*(?:ses )?biens)/.test(n);
   v.m_etendue=b?'ses biens et sa personne':/tutelle (?:limitee )?(?:aux|a ses) (?:seuls )?biens/.test(n)?'ses biens seulement':'';
   if(/dispens[a-z]*[^.;]{0,90}(compte|gestion)/.test(n)&&!/(pas lieu|sans|non)[^.;]{0,20}dispens/.test(n))v.m_dispense=true;
@@ -221,7 +254,7 @@ function remplir(k){
     if(ici){ // même personne : on complète sans écraser ; un jugement plus récent est un renouvellement
       const d=D(),m=d.mesure;delete v.m_depuis;delete v.m_type;if(m.jugement&&v.m_jugement>m.jugement){v.m_renouv=v.m_jugement;delete v.m_jugement}else{const w={...d,...Object.fromEntries(Object.entries(m).map(([a,b])=>['m_'+a,b])),...Object.fromEntries(Object.entries(d.tuteur).map(([a,b])=>['t_'+a,b]))};for(const n in v)if(w[n])delete v[n]}
       if(!v.m_renouv&&!Object.keys(v).some(n=>v[n]))toast('La fiche contenait déjà ces informations.')}
-    const x=fiche(ici?D():null),NJ=ici?{}:{prenom:'prénom',nom:'nom',naissance:'date de naissance',m_jugement:'date du jugement',m_duree:'durée',m_tribunal:'tribunal',m_rg:'numéro RG',m_etendue:'ce que couvre la mesure'};
+    const x=fiche(ici?D():null),NJ=ici?(D().tuteur.nom?{}:{t_nom:'nom du tuteur'}):{t_nom:'nom du tuteur',prenom:'prénom',nom:'nom',naissance:'date de naissance',m_jugement:'date du jugement',m_duree:'durée',m_tribunal:'tribunal',m_rg:'numéro RG',m_etendue:'ce que couvre la mesure'};
     if(!ici)for(const n of['t_nom','t_civ','t_lien','t_adresse'])if(!v[n]&&v.t_nom)x.f.elements[n].value='';
     return poserPapier(x,k,v,NJ,curatelle?h`<p class="err">Ce jugement parle d'une curatelle. Les règles du logiciel sont celles de la tutelle : elles ne conviennent pas toutes.</p>`:'');
   }

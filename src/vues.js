@@ -30,7 +30,7 @@ accueil(){
   const d=D(),e=echeances().filter(x=>!x.fait),ret=e.filter(x=>x.date<auj()),al=alertes(),b=bilan(ui.an),f=finMesure(d),proch=e.find(x=>x.date>=auj());
   const titre=d.finMission?'Mission terminée':ret.length?`${pl(ret.length,'échéance dépassée','échéances dépassées')}`:proch?`Prochaine échéance ${quand(proch.date)}`:'Aucune échéance en attente';
   return h`${d.exemple?h`<p class="note">Dossier d'exemple : tout est inventé. Supprimez-le depuis l'onglet Personne quand vous n'en avez plus besoin.</p>`:''}
-  ${tete(titre,`Tutelle ${deP(d)}${d.finMission?`, terminée le ${fdate(d.finMission)}`:f?`, jusqu'au ${fdate(f)}`:''}`,B('op','Ajouter une opération','','p'),self.bureau?B('papier','Remplir avec un papier'):'',B('jour','Noter une visite'))}
+  ${tete(titre,`Tutelle ${deP(d)}${d.finMission?`, terminée le ${fdate(d.finMission)}`:f?`, jusqu'au ${fdate(f)}`:''}${d.tuteur.nom?`. ${genre(d.tuteur,'Tuteur','Tutrice','Tuteur')} : ${d.tuteur.nom}`:''}`,B('op','Ajouter une opération','','p'),self.bureau?B('papier','Remplir avec un papier'):'',B('jour','Noter une visite'))}
   <div class="deux"><div>
     <section><h2>À faire</h2>${al.length||e.length?h`<ul class="liste">${ret.map(ligneEch)}${al.map(a=>h`<li><div><h3>${a[0]}</h3><p style="margin:0">${a[1]}</p>${L(a[2],a[3],a[4]||'')}</div></li>`)}${e.filter(x=>x.date>=auj()).slice(0,4).map(ligneEch)}</ul>`:h`<p>Tout est à jour.</p>`}${e.length>4?h`<p style="margin-top:10px"><a href="#echeances" class="lien" style="color:var(--pen)">Voir les ${e.length} échéances</a></p>`:''}</section>
   </div><div>

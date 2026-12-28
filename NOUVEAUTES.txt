@@ -1,5 +1,3 @@
-Remplir avec un papier : jugement, relevé de banque, facture ou droit, en PDF ou en photo, et la fiche se prépare toute seule
-Tout est lu sur votre ordinateur, rien n'est envoyé. Vous vérifiez, puis vous enregistrez
-Le relevé lu est comparé aux soldes imprimés, et une facture déjà payée se joint à la bonne opération
-Les catégories proposées suivent celles que vous avez déjà choisies
-Pour lire les papiers, relancez une fois le nouvel installateur : github.com/dimdimnight/Tutelle/releases
+Le nom du tuteur est bien mieux reconnu dans les jugements, y compris les associations et les tuteurs à deux
+S'il n'est pas trouvé, le logiciel vous le dit au lieu de laisser la case vide sans prévenir
+Le nom du tuteur s'affiche sur la page d'accueil du dossier
