@@ -3,7 +3,7 @@
 name: Construire l'installateur
 on:
   workflow_dispatch:
-  push: { branches: [main], paths: [bureau/package.json] }
+  push: { branches: [main], paths: [bureau/package.json, .github/workflows/installateur.yml] }
 permissions: { contents: write }
 jobs:
   windows:
@@ -27,7 +27,9 @@ jobs:
           Start-Process -Wait bureau/dist/Ma-tutelle-installation.exe -ArgumentList '/S'
           $exe = "$env:LOCALAPPDATA\Programs\ma-tutelle\Ma tutelle.exe"
           if (!(Test-Path $exe)) { throw "Le logiciel n'est pas installé" }
-          Start-Process $exe; Start-Sleep 15
+          Start-Process $exe -ArgumentList '--remote-debugging-port=9333'; Start-Sleep 12
+          node bureau/verifier-fenetre.js
+          if ($LASTEXITCODE) { throw "La page ne s'affiche pas" }
           $p = Get-Process 'Ma tutelle' | Where-Object { $_.MainWindowHandle -ne 0 }
           if (!$p) { throw "Aucune fenêtre ouverte" }
           "Fenêtre : $($p.MainWindowTitle)"
