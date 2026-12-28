@@ -1,7 +1,7 @@
 {
   "name": "ma-tutelle",
   "productName": "Ma tutelle",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Gestion d'une tutelle",
   "author": "Ma tutelle",
   "main": "main.js",
@@ -20,7 +20,8 @@
       "preload.js",
       "maj.js",
       "cle-publique.json",
-      "ma-tutelle.html"
+      "ma-tutelle.html",
+      "ia/**"
     ],
     "win": {
       "icon": "build/icon.ico",

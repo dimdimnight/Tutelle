@@ -12,6 +12,7 @@ const auj=()=>iso(new Date());
 const dt=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j)};
 const fdate=s=>s?dt(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}).replace(/^1 /,'1er '):'';
 const fcourt=s=>s?s.split('-').reverse().join('/'):'';
+const peutLire=()=>!!self.bureau?.outil; // lecteur de papiers, version de bureau seulement
 const plusMois=(s,n)=>{const d=dt(s),j=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(j,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
 const joursAvant=s=>Math.round((dt(s)-dt(auj()))/864e5);
 const eur=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});

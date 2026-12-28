@@ -1,5 +1,5 @@
-Les virements entre comptes et l'aide au logement sont bien classés à l'import du relevé
-« Puis-je le faire ? » comprend les mots courants : maison, traitement, procuration, cadeau
-Les documents signalent mieux ce qui manque, et s'accordent au féminin ou au masculin (remplissez la civilité dans la fiche)
-Le mot de passe de sauvegarde est demandé deux fois
-Les erreurs de saisie s'affichent à côté du champ concerné
+Remplir avec un papier : jugement, relevé de banque, facture ou droit, en PDF ou en photo, et la fiche se prépare toute seule
+Tout est lu sur votre ordinateur, rien n'est envoyé. Vous vérifiez, puis vous enregistrez
+Le relevé lu est comparé aux soldes imprimés, et une facture déjà payée se joint à la bonne opération
+Les catégories proposées suivent celles que vous avez déjà choisies
+Pour lire les papiers, relancez une fois le nouvel installateur : github.com/dimdimnight/Tutelle/releases

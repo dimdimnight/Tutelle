@@ -17,3 +17,7 @@ Si `main.js`, `preload.js` ou `maj.js` changent, il faut un nouvel installateur 
 ## Clé de signature
 
 Le secret `CLE_MAJ` (Settings, Secrets and variables, Actions) contient la clé privée. Elle ne doit jamais entrer dans le dépôt. Si elle est perdue, il faut refaire et réinstaller l'exe avec une nouvelle clé.
+
+## Lecture des papiers
+
+`src/lire.js` lit un PDF ou une photo et prépare le bon formulaire. Tout se passe sur l'ordinateur, avec PDF.js et Tesseract, rangés dans `bureau/ia/` (licence Apache 2.0). Rien n'est enregistré sans validation. Ces fichiers sont dans l'installateur, pas dans les mises à jour.

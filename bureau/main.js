@@ -33,6 +33,10 @@ ipcMain.handle('enregistrer', async (e, nom, data) => {
   return true;
 });
 
+// Fichiers du lecteur de documents, fournis avec le logiciel
+const OUTILS = ['pdf.min.mjs', 'pdf.worker.min.mjs', 'tesseract.js', 'fra.traineddata.gz'];
+ipcMain.handle('outil', (e, nom) => deLaPage(e) && OUTILS.includes(nom) ? fs.readFile(path.join(__dirname, 'ia', nom)) : null);
+
 /* --- Mises à jour --- */
 async function telecharger() {
   const s = session.fromPartition('mises-a-jour', { cache: false });
