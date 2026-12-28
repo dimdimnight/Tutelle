@@ -50,3 +50,29 @@ jobs:
           v=v$(node -p "require('./bureau/package.json').version")
           gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --title "Ma tutelle $v" --notes "Installateur Windows 64 bits."
           gh release upload "$v" bureau/dist/Ma-tutelle-installation.exe --clobber
+  mise-a-jour:
+    # Part de la 1.1.0 installée, la laisse se mettre à jour, puis installe le nouvel exe par-dessus : les données doivent rester
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $v = (Get-Content VERSION).Trim()
+          gh release download v1.1.0 -p '*.exe' -D ancien
+          gh release download "v$v" -p '*.exe' -D nouveau
+          for ($i = 0; $i -lt 40; $i++) {
+            Invoke-WebRequest "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/publication/maj.majtutelle" -OutFile en-ligne.json
+            if ((node -p "require('./bureau/maj').lire(require('fs').readFileSync('en-ligne.json')).version") -eq $v) { break }; Start-Sleep 10 }
+          $exe = "$env:LOCALAPPDATA\Programs\ma-tutelle\Ma tutelle.exe"
+          function Ouvrir { Start-Process $exe -ArgumentList '--remote-debugging-port=9333'; Start-Sleep 10 }
+          function Fermer { Get-Process 'Ma tutelle' | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void]$_.CloseMainWindow() }; Start-Sleep 5 }
+          function Verifier($e) { node bureau/verifier-maj.js $e $v; if ($LASTEXITCODE) { throw "Échec : $e" } }
+          Start-Process -Wait ancien/Ma-tutelle-installation.exe -ArgumentList '/S'
+          Ouvrir; Verifier 'avant'; Fermer
+          Ouvrir; Verifier 'apres'; Fermer; "Mise à jour automatique : bon"
+          Start-Process -Wait nouveau/Ma-tutelle-installation.exe -ArgumentList '/S'
+          Ouvrir; Verifier 'apres'; Fermer; "Installation par-dessus : bon"

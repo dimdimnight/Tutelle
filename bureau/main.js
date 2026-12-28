@@ -8,6 +8,9 @@ const SOURCE = process.env.MA_TUTELLE_TEST_SOURCE && !app.isPackaged ? process.e
 const PAGE_EXE = `https://github.com/${DEPOT}/releases/latest`;
 let fen, garde, M, page;
 
+app.commandLine.appendSwitch('lang', 'fr'); // dates en jj/mm/aaaa et boutons en français
+// Chromium demande un dictionnaire à Google à la création d'une session, même correcteur coupé : adresse bloquée
+app.commandLine.appendSwitch('host-resolver-rules', 'MAP *.gvt1.com ~NOTFOUND');
 const seule = app.requestSingleInstanceLock();
 const fichierMaj = args => args.find(a => /\.majtutelle$/i.test(a));
 if (!seule) app.quit();

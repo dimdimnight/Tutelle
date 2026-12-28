@@ -10,7 +10,7 @@ const copie=o=>JSON.parse(JSON.stringify(o));
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const auj=()=>iso(new Date());
 const dt=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j)};
-const fdate=s=>s?dt(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
+const fdate=s=>s?dt(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}).replace(/^1 /,'1er '):'';
 const fcourt=s=>s?s.split('-').reverse().join('/'):'';
 const plusMois=(s,n)=>{const d=dt(s),j=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(j,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
 const joursAvant=s=>Math.round((dt(s)-dt(auj()))/864e5);
@@ -19,10 +19,12 @@ const eur0=c=>(c/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR',ma
 const somme=(l,f)=>l.reduce((a,x)=>a+f(x),0);
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const pl=(n,s,p)=>`${n} ${n>1?(p||s+'s'):s}`;
-// "1 234,56 €", "1.234,56", "-12.5" -> centimes ; NaN si illisible
+// "1 234,56 €", "1.234,56", "1.250", "-12.5" -> centimes ; NaN si illisible ou ambigu ("1,250")
 function cents(s){
   s=String(s??'').replace(/[\s\u00a0\u202f€]/g,'').replace(/[−–]/g,'-');
   if(!s)return NaN;
+  if(/^[+-]?[1-9]\d{0,2}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  if(/^[+-]?[1-9]\d{0,2},\d{3}$/.test(s))return NaN;
   const v=s.lastIndexOf(','),p=s.lastIndexOf('.');
   if(v>-1&&p>-1)s=v>p?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(v>-1)s=s.replace(',','.');
   return /^[+-]?\d*\.?\d+$|^[+-]?\d+\.$/.test(s)?Math.round(parseFloat(s)*100):NaN;

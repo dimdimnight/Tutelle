@@ -1,2 +1,5 @@
-Le logiciel se met à jour tout seul
-Vos dossiers sont copiés avant chaque mise à jour, et l'ancienne version revient si la nouvelle ne démarre pas
+Les virements entre comptes et l'aide au logement sont bien classés à l'import du relevé
+« Puis-je le faire ? » comprend les mots courants : maison, traitement, procuration, cadeau
+Les documents signalent mieux ce qui manque, et s'accordent au féminin ou au masculin (remplissez la civilité dans la fiche)
+Le mot de passe de sauvegarde est demandé deux fois
+Les erreurs de saisie s'affichent à côté du champ concerné
