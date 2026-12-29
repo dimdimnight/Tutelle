@@ -20,7 +20,7 @@ When a French court appoints a relative as guardian of a vulnerable adult, that 
 
 **Not legal advice.** The rules shown are reference points in French law. The court ruling and the judge's orders always come first.
 
-**Install:** get `Ma-tutelle-installation.exe` from the [latest release](../../releases/latest).
+**Install:** get `Ma-tutelle-installation.exe` from the [latest release](../../releases/latest). The installer is not signed yet, so Windows SmartScreen shows a warning. It is built by GitHub from this source and scanned with Microsoft Defender before each release, and its SHA-256 is in the release notes. **Uninstall** from Windows Settings, Apps. Case files are kept.
 
 **License:** [AGPL-3.0](LICENSE). Bundled third-party parts keep their own licenses: PDF.js and Tesseract (Apache 2.0, see `bureau/ia/LICENCES.txt`), the Atkinson Hyperlegible Next font, and the demo voice (credited at the end of this page).
 
@@ -30,7 +30,15 @@ Built with Claude. Bug reports and corrections to the legal rules are welcome in
 
 Logiciel de gestion d'une tutelle. Les dossiers restent sur l'ordinateur : ce dépôt ne contient que le programme.
 
-**Installer** : prendre `Ma-tutelle-installation.exe` dans la [dernière version](../../releases/latest).
+**Installer** : prendre `Ma-tutelle-installation.exe` dans la [dernière version](../../releases/latest). **Désinstaller** : Paramètres de Windows, Applications. Les dossiers sont gardés.
+
+### Windows ou l'antivirus affiche un avertissement
+
+L'installateur n'est pas encore signé par un certificat reconnu. Windows affiche donc « Windows a protégé votre ordinateur » : c'est un éditeur qu'il ne connaît pas, pas un virus trouvé. GitHub construit l'installateur à partir du code de ce dépôt, et la publication s'arrête si Microsoft Defender signale quelque chose.
+
+Avant de passer outre, vérifiez que le fichier vient bien d'ici. Dans PowerShell, `Get-FileHash .\Ma-tutelle-installation.exe` doit donner l'empreinte SHA-256 écrite dans les notes de la version. Si elle est différente, n'ouvrez pas le fichier.
+
+Si votre antivirus nomme une menace précise, ne le désactivez pas : ouvrez une [Issue](../../issues) avec le nom de l'antivirus et de la menace.
 
 ## Envoyer une mise à jour
 

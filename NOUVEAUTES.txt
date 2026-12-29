@@ -1,5 +1,2 @@
-Une facture déjà notée à la main n'est plus comptée deux fois quand le chèque ou le paiement arrive sur le relevé
-« Annuler » après un import efface aussi le solde du relevé
-Un virement vers un livret absent du dossier n'est plus compté comme une dépense : le logiciel propose d'ajouter le livret
-Le logiciel vérifie la date du solde de départ avec le premier relevé, et signale s'il manque un relevé plus ancien
-Dans « Puis-je le faire ? », ce qui demande l'accord du juge s'affiche en premier
+Nouvel installateur, contrôlé avec l'antivirus de Windows avant chaque publication
+Un outil qui réclamait les droits d'administrateur, et ne servait à rien ici, a été retiré de l'installateur

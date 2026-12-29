@@ -41,6 +41,9 @@ jobs:
           $e = Get-ChildItem $env:APPDATA -Recurse -Depth 3 -Filter etat.json -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'maj' } | Select-Object -First 1
           if (!$e -or !((Get-Content $e.FullName -Raw) -match '"vue"')) { throw "Le logiciel n'a pas pu lire les mises à jour" }
           "Mises à jour lues : $(Get-Content $e.FullName -Raw)"
+      - name: Contrôle antivirus
+        shell: pwsh
+        run: ./bureau/antivirus.ps1 bureau/dist/Ma-tutelle-installation.exe, "$env:LOCALAPPDATA\Programs\ma-tutelle"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: capture, path: capture.png }
@@ -50,6 +53,9 @@ jobs:
           v=v$(node -p "require('./bureau/package.json').version")
           gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --title "Ma tutelle $v" --notes "Installateur Windows 64 bits."
           gh release upload "$v" bureau/dist/Ma-tutelle-installation.exe --clobber
+          gh release edit "$v" --notes "Installateur Windows 64 bits, construit par GitHub à partir du code de ce dépôt et contrôlé avec l'antivirus de Windows.
+
+          Empreinte SHA-256 : \`$(sha256sum bureau/dist/Ma-tutelle-installation.exe | cut -d' ' -f1)\`"
   mise-a-jour:
     # Part de la 1.1.0 installée, la laisse se mettre à jour, puis installe le nouvel exe par-dessus : les données doivent rester
     needs: windows
