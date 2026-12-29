@@ -1,4 +1,5 @@
-Onze démos avec une voix et un curseur qui montrent les gestes à l'écran, sur un dossier inventé : bouton « Aide et démos »
-Chaque rubrique a sa démo, en haut à droite de la page
-Un nouveau dossier affiche les premiers pas dans l'ordre, avec la prochaine chose à faire
-Au premier lancement, le logiciel dit par où commencer
+Une facture déjà notée à la main n'est plus comptée deux fois quand le chèque ou le paiement arrive sur le relevé
+« Annuler » après un import efface aussi le solde du relevé
+Un virement vers un livret absent du dossier n'est plus compté comme une dépense : le logiciel propose d'ajouter le livret
+Le logiciel vérifie la date du solde de départ avec le premier relevé, et signale s'il manque un relevé plus ancien
+Dans « Puis-je le faire ? », ce qui demande l'accord du juge s'affiche en premier

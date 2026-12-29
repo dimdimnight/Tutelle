@@ -96,6 +96,8 @@ function ranger(p,ajouts,retraits=[]){ // ajoute ou remplace des lignes, puis n'
 /* Soldes : soldeInit est le solde au début du jour dateInit */
 const effet=(o,c)=>o.c===c?(o.s==='r'?o.m:-o.m):o.s==='v'&&o.vers===c?o.m:0;
 const solde=(c,fin,l=ops())=>c.soldeInit+somme(l.filter(o=>o.d>=c.dateInit&&o.d<=fin),o=>effet(o,c.id));
+/* Solde à comparer au relevé : un chèque compte le jour où la banque l'a passé (o.banque), pas le jour où il a été noté */
+const soldeBanque=(c,fin,l=ops())=>c.soldeInit+somme(l.filter(o=>o.d>=c.dateInit&&(o.banque||o.d)<=fin),o=>effet(o,c.id));
 const totalComptes=(fin=auj())=>{const l=ops();return somme(D().comptes.filter(c=>c.dateInit<=fin),c=>solde(c,fin,l))};
 function bilan(an){
   const d=D(),l=ops().filter(o=>o.d.startsWith(an+'-')),tous=ops(),par=s=>{const r={};for(const o of l)if(o.s===s)r[o.cat]=(r[o.cat]||0)+o.m;return Object.entries(r).sort((a,b)=>b[1]-a[1])};
